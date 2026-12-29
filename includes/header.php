@@ -2,13 +2,8 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/app.php';
-require_once __DIR__ . '/session.php';
-
-if (empty($_SESSION['user'])) {
-    header('Location: ' . BASE_URL . '/auth/login.php');
-    exit;
-}
+require_once __DIR__ . '/auth_check.php';
+require_once __DIR__ . '/csrf.php';
 
 $pageTitle = $pageTitle ?? 'Sistem Informasi Logistik';
 $namaUser  = (string) ($_SESSION['user']['nama_lengkap'] ?? '');
@@ -20,24 +15,21 @@ $roleUser  = (string) ($_SESSION['user']['role'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=3">
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
-        <a class="navbar-brand fw-semibold" href="<?= BASE_URL ?>/modules/dashboard/index.php">
-            Apk Logistik
+<body>
+    <header class="topbar">
+        <a class="brand" href="<?= BASE_URL ?>/modules/dashboard/index.php">
+            <span class="icon-circle icon-sm">LG</span>
+            <span>Apk Logistik</span>
         </a>
-        <div class="ms-auto d-flex align-items-center gap-3 text-white small">
-            <span>
-                <?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?>
-                <span class="badge bg-secondary text-uppercase ms-1">
-                    <?= htmlspecialchars($roleUser, ENT_QUOTES, 'UTF-8') ?>
-                </span>
-            </span>
-            <a href="<?= BASE_URL ?>/auth/logout.php" class="btn btn-outline-light btn-sm">
-                Logout
-            </a>
+        <div class="topbar-user">
+            <span><?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?></span>
+            <span class="badge badge-soft"><?= htmlspecialchars($roleUser, ENT_QUOTES, 'UTF-8') ?></span>
+            <form method="POST" action="<?= BASE_URL ?>/auth/logout.php" style="margin: 0;">
+                <?= csrfField() ?>
+                <button type="submit" class="btn btn-outline">Logout</button>
+            </form>
         </div>
-    </nav>
-    <div class="d-flex min-vh-100">
+    </header>
+    <div class="app-shell">

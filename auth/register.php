@@ -12,10 +12,10 @@ if (!empty($_SESSION['user'])) {
     exit;
 }
 
-$error        = '';
-$success      = '';
-$namaLengkap  = '';
-$username     = '';
+$error       = '';
+$success     = '';
+$namaLengkap = '';
+$username    = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     cekCsrfToken();
@@ -40,8 +40,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($cek->fetch()) {
             $error = 'Username sudah digunakan, silakan pilih yang lain.';
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-
             $stmt = $pdo->prepare(
                 'INSERT INTO users (nama_lengkap, username, password, role)
                  VALUES (:nama_lengkap, :username, :password, :role)'
@@ -49,7 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $stmt->execute([
                 ':nama_lengkap' => $namaLengkap,
                 ':username'     => $username,
-                ':password'     => $hash,
+                ':password'     => password_hash($password, PASSWORD_DEFAULT),
                 ':role'         => 'cabang',
             ]);
 
@@ -66,94 +64,92 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Registrasi - Sistem Informasi Logistik</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=3">
 </head>
-<body class="bg-light d-flex align-items-center min-vh-100">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-4">
-                <div class="card shadow-sm">
-                    <div class="card-body p-4">
-                        <h1 class="h5 text-center mb-3">Daftar Akun Logistik</h1>
-
-                        <?php if ($error !== ''): ?>
-                            <div class="alert alert-danger py-2">
-                                <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <?php if ($success !== ''): ?>
-                            <div class="alert alert-success py-2">
-                                <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <form method="POST" action="">
-                            <?= csrfField() ?>
-
-                            <div class="mb-3">
-                                <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
-                                <input
-                                    type="text"
-                                    id="nama_lengkap"
-                                    name="nama_lengkap"
-                                    class="form-control"
-                                    maxlength="120"
-                                    value="<?= htmlspecialchars($namaLengkap, ENT_QUOTES, 'UTF-8') ?>"
-                                    required
-                                    autofocus
-                                >
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input
-                                    type="text"
-                                    id="username"
-                                    name="username"
-                                    class="form-control"
-                                    minlength="4"
-                                    maxlength="60"
-                                    value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
-                                    required
-                                >
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
-                                <input
-                                    type="password"
-                                    id="password"
-                                    name="password"
-                                    class="form-control"
-                                    minlength="6"
-                                    required
-                                >
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="konfirmasi_password" class="form-label">Konfirmasi Password</label>
-                                <input
-                                    type="password"
-                                    id="konfirmasi_password"
-                                    name="konfirmasi_password"
-                                    class="form-control"
-                                    minlength="6"
-                                    required
-                                >
-                            </div>
-
-                            <button type="submit" class="btn btn-primary w-100">Daftar</button>
-                        </form>
-
-                        <p class="text-center small mt-3 mb-0">
-                            Sudah punya akun?
-                            <a href="<?= BASE_URL ?>/auth/login.php">Masuk di sini</a>
-                        </p>
-                    </div>
-                </div>
-            </div>
+<body class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="icon-circle">LG</span>
+            <h1 class="auth-title">Daftar Akun Logistik</h1>
+            <p class="auth-subtitle">
+                <span class="badge badge-soft">Role otomatis: cabang</span>
+            </p>
         </div>
+
+        <?php if ($error !== ''): ?>
+            <div class="alert alert-error">
+                <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($success !== ''): ?>
+            <div class="alert alert-success">
+                <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <?= csrfField() ?>
+
+            <div class="form-group">
+                <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+                <input
+                    type="text"
+                    id="nama_lengkap"
+                    name="nama_lengkap"
+                    class="form-input"
+                    maxlength="120"
+                    value="<?= htmlspecialchars($namaLengkap, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    class="form-input"
+                    minlength="4"
+                    maxlength="60"
+                    value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-input"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="konfirmasi_password" class="form-label">Konfirmasi Password</label>
+                <input
+                    type="password"
+                    id="konfirmasi_password"
+                    name="konfirmasi_password"
+                    class="form-input"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+        </form>
+
+        <p class="auth-footer">
+            Sudah punya akun?
+            <a class="auth-link" href="<?= BASE_URL ?>/auth/login.php">Masuk di sini</a>
+        </p>
     </div>
 </body>
 </html>
